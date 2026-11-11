@@ -4,7 +4,6 @@ package com.unity3d.player;
 import android.app.Activity;
 import android.util.Log;
 import com.unity3d.player.UnityPlayer;
-import com.google.android.gms.games.Games;
 import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
