@@ -8,6 +8,7 @@ import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
 import com.google.android.gms.games.AuthenticationResult;
+import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 
@@ -84,23 +85,31 @@ public class GPGSPlugin {
     };
 
     private static void onSignInComplete(Task<AuthenticationResult> signInTask) {
-        if (signInTask.isSuccessful() && signInTask.getResult().isAuthenticated()) {
+        AuthenticationResult result = signInTask.isSuccessful() ? signInTask.getResult() : null;
+        if (result != null && result.isAuthenticated()) {
             isSignedIn = true;
             Log.d(TAG, "Sign in successful");
             UnityPlayer.UnitySendMessage(CLIENT_OBJECT, "OnSignInSuccess", "");
         } else {
             isSignedIn = false;
-            String errorMsg = "Unknown error";
+            String errorMsg;
 
             Exception exception = signInTask.getException();
             if (exception != null) {
                 errorMsg = exception.getClass().getSimpleName() + ": " + exception.getMessage();
-                Log.e(TAG, "Sign in failed: " + errorMsg, exception);
-            } else {
-                Log.e(TAG, "Sign in failed: Unknown error - task successful: " + signInTask.isSuccessful());
-                if (signInTask.getResult() != null) {
-                    Log.e(TAG, "Authentication result: " + signInTask.getResult().isAuthenticated());
+                if (exception instanceof ApiException) {
+                    errorMsg += " (status code " + ((ApiException) exception).getStatusCode() + ")";
                 }
+                Log.e(TAG, "Sign in failed: " + errorMsg, exception);
+            } else if (signInTask.isCanceled()) {
+                errorMsg = "Authentication task was canceled.";
+                Log.w(TAG, errorMsg);
+            } else if (result != null) {
+                errorMsg = "Authentication completed without signing in.";
+                Log.w(TAG, errorMsg);
+            } else {
+                errorMsg = "Authentication returned no result.";
+                Log.w(TAG, errorMsg + " Task successful: " + signInTask.isSuccessful());
             }
 
             UnityPlayer.UnitySendMessage(CLIENT_OBJECT, "OnSignInFailed", errorMsg);

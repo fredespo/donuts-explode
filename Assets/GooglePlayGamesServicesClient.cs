@@ -1,12 +1,23 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class GooglePlayGamesServicesClient : MonoBehaviour
 {
+    public enum ConnectionState
+    {
+        Connecting,
+        Connected,
+        NotConnected
+    }
+
     // package of the Java plugin class which should be under Assets/Plugins/Android
     private const string PLUGIN_CLASS = "com.unity3d.player.GPGSPlugin";
     public Text errorMsgText;
     public GameObject errorScreen;
+
+    public ConnectionState Status { get; private set; } = ConnectionState.Connecting;
+    public event Action<ConnectionState> StatusChanged;
 
     void Start()
     {
@@ -14,26 +25,40 @@ public class GooglePlayGamesServicesClient : MonoBehaviour
         {
             if (Application.platform == RuntimePlatform.Android)
             {
-                AndroidJavaClass pluginClass = new AndroidJavaClass(PLUGIN_CLASS);
-                pluginClass.CallStatic("initialize");
-                ShowErrorMessage("Google Play Games Services initialized.");
+                using (AndroidJavaClass pluginClass = new AndroidJavaClass(PLUGIN_CLASS))
+                {
+                    pluginClass.CallStatic("initialize");
+                }
+                Debug.Log("Google Play Games Services initialized.");
             }
         }
         catch (System.Exception e)
         {
-            ShowErrorMessage("Failed to initialize Google Play Games Services. Please check your setup: " + e.Message);
+            SetStatus(ConnectionState.NotConnected);
+            Debug.LogError("Failed to initialize Google Play Games Services: " + e);
+            ShowErrorMessage("Google Play Games is unavailable. You can continue playing.");
         }
     }
 
     void OnSignInSuccess()
     {
-        Debug.Log("Signed in successfully!");
-        ShowErrorMessage("Sign in successful!");
+        SetStatus(ConnectionState.Connected);
+        Debug.Log("Google Play Games sign-in successful.");
     }
     void OnSignInFailed(string errorMessage)
     {
-        Debug.Log("Sign in failed!");
-        ShowErrorMessage("Sign in failed. Please try again. " + errorMessage);
+        SetStatus(ConnectionState.NotConnected);
+        Debug.LogWarning("Google Play Games sign-in failed: " + errorMessage);
+        ShowErrorMessage("Could not sign in to Google Play Games. You can continue playing.");
+    }
+
+    private void SetStatus(ConnectionState status)
+    {
+        if (Status == status)
+            return;
+
+        Status = status;
+        StatusChanged?.Invoke(status);
     }
 
     private void ShowErrorMessage(string message)
