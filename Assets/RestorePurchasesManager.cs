@@ -1,18 +1,15 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class RestorePurchasesManager : MonoBehaviour
 {
+    [SerializeField] private IAP iap;
     [SerializeField] private GameObject restorePurchasesButton;
     [SerializeField] private GameObject restorePurchasesButtonInProgress;
     [SerializeField] private VoidEventChannel restorePurchasesDoneChannel;
 
     void OnEnable()
     {
-        //this.restorePurchasesButtonInProgress.SetActive(iap.IsPurchaseRestoreInProgress());
-        this.restorePurchasesButtonInProgress.SetActive(false);
+        this.restorePurchasesButtonInProgress.SetActive(iap.IsPurchaseRestoreInProgress());
         this.restorePurchasesButton.SetActive(ShouldShowRestorePurchasesButton());
         this.restorePurchasesDoneChannel.OnEventRaised += RestorePurchasesDone;
     }
@@ -31,7 +28,6 @@ public class RestorePurchasesManager : MonoBehaviour
     private bool ShouldShowRestorePurchasesButton()
     {
         bool isApplePlatform = Application.platform == RuntimePlatform.IPhonePlayer || Application.platform == RuntimePlatform.OSXPlayer;
-        // return isApplePlatform && !iap.IsPurchaseRestoreInProgress();
-        return isApplePlatform;
+        return isApplePlatform && !iap.IsPurchaseRestoreInProgress();
     }
 }

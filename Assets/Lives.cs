@@ -19,7 +19,19 @@ public class Lives : MonoBehaviour
 
     void OnEnable()
     {
+        dataStorage.InfiniteLivesRevoked += OnInfiniteLivesRevoked;
         LoadLives();
+    }
+
+    void OnDisable()
+    {
+        dataStorage.InfiniteLivesRevoked -= OnInfiniteLivesRevoked;
+    }
+
+    private void OnInfiniteLivesRevoked()
+    {
+        this.livesLeft = dataStorage.GetLives();
+        RefreshText();
     }
 
     void LoadLives()

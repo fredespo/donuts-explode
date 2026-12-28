@@ -10,6 +10,8 @@ using System;
 
 public class DataStorage : MonoBehaviour
 {
+    public event Action InfiniteLivesRevoked;
+
     public static int LIVES_UNLIMITED = 9999;
     public VolumeSetting volumeSettingSfx;
     public VolumeSetting volumeSettingMusic;
@@ -164,6 +166,7 @@ public class DataStorage : MonoBehaviour
         {
             this.saveData.lives = 3;
             Save();
+            InfiniteLivesRevoked?.Invoke();
         }
     }
 
