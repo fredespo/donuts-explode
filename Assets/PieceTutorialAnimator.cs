@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
-using BinaryCharm.SemanticColorPalette;
 
 public class PieceTutorialAnimator : MonoBehaviour
 {
@@ -34,10 +33,8 @@ public class PieceTutorialAnimator : MonoBehaviour
     private IEnumerator AnimatePieceCoroutine(float[] angles)
     {
         pieceParent.SetActive(true);
-        this.spawnedPiece = Instantiate(piece, gameObject.transform.position, gameObject.transform.rotation);
-        spawnedPiece.GetComponentInChildren<SCP_PaletteProvider>().SetActivePaletteIndex(this.paletteProvider.GetActivePaletteIndex());
+        this.spawnedPiece = this.paletteProvider.InstantiatePiece(piece, gameObject.transform.position, gameObject.transform.rotation, pieceParent.transform);
         Animator anim = spawnedPiece.GetComponent<Animator>();
-        spawnedPiece.transform.SetParent(pieceParent.transform);
         SpriteRenderer[] spriteRenderers = spawnedPiece.GetComponentsInChildren<SpriteRenderer>();
         foreach (SpriteRenderer s in spriteRenderers)
         {

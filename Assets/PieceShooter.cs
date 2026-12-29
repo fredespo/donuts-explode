@@ -1,7 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BinaryCharm.SemanticColorPalette;
 
 public class PieceShooter : MonoBehaviour
 {
@@ -148,7 +147,7 @@ public class PieceShooter : MonoBehaviour
 
         if (pieceIndex < pieces.Length)
         {
-            spawnedPiece = Instantiate(pieceToSpawn, gameObject.transform.position, gameObject.transform.rotation);
+            spawnedPiece = this.paletteProvider.InstantiatePiece(pieceToSpawn, gameObject.transform.position, gameObject.transform.rotation, pieceParent.transform);
             InitPiece(spawnedPiece, sprinkles);
         }
 
@@ -157,12 +156,10 @@ public class PieceShooter : MonoBehaviour
 
     private void InitPiece(GameObject spawnedPiece, GameObject sprinkles = null)
     {
-        spawnedPiece.transform.SetParent(pieceParent.transform);
         spawnedPiece.transform.position = gameObject.transform.position;
         spawnedPiece.transform.localScale = new Vector3(81, 81, 1);
         spawnedPiece.GetComponentInChildren<SpriteRenderer>().sortingOrder = -1;
         spawnedPiece.GetComponent<Rigidbody2D>().isKinematic = true;
-        spawnedPiece.GetComponentInChildren<SCP_PaletteProvider>().SetActivePaletteIndex(this.paletteProvider.GetActivePaletteIndex());
         BombPiece bombPiece = spawnedPiece.GetComponent<BombPiece>();
         bombPiece.SetOnMiss(() => RecordMissedShot());
         bombPiece.SetOnFilledHole(() => RecordGoodShot());
