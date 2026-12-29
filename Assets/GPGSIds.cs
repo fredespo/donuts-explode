@@ -24,7 +24,7 @@
 
 public static class GPGSIds
 {
-        public const string leaderboard_high_scores = "CgkIx6OD85cGEAIQAQ"; // <GPGSID>
+        public const string leaderboard_high_scores = "CgkIxPuAppQYEAIQAQ"; // <GPGSID>
 
 }
 

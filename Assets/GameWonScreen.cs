@@ -18,6 +18,7 @@ public class GameWonScreen : MonoBehaviour
     public Score score;
     public GameObject perfectAccuracyMessage;
     public DataStorage dataStorage;
+    public Leaderboard leaderboard;
     public GameObject levelIndicator;
     public Text scoreText;
     public AudioSource gameMusic;
@@ -27,7 +28,6 @@ public class GameWonScreen : MonoBehaviour
     public AudioSource extinguishSound;
     private float initGameMusicVolume;
     private float initVictoryMusicVolume;
-    private bool savedScore;
     private Animator anim;
 
     void Awake()
@@ -41,7 +41,11 @@ public class GameWonScreen : MonoBehaviour
     {
         onInit.Invoke();
         scoreText.text = score.GetScore().ToString();
-        this.savedScore = false;
+        // A restored win screen only submits scores which haven't been recorded yet
+        if (showAnimation || score.GetScore() > leaderboard.BestScore)
+        {
+            leaderboard.SubmitScore(score.GetScore());
+        }
         if (showAnimation)
         {
             this.anim.enabled = true;
@@ -86,11 +90,6 @@ public class GameWonScreen : MonoBehaviour
         this.gameMusic.volume = this.initGameMusicVolume;
         this.gameMusic.Play();
         onExit.Invoke();
-    }
-
-    public bool IsScoreSaved()
-    {
-        return this.savedScore;
     }
 
     IEnumerator FadeAudioSource(AudioSource audio, float initialDelay, float duration, float targetVolume)

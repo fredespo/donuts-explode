@@ -2,6 +2,7 @@
 package com.unity3d.player;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.util.Log;
 import com.unity3d.player.UnityPlayer;
 import com.google.android.gms.games.GamesSignInClient;
@@ -10,6 +11,8 @@ import com.google.android.gms.games.PlayGamesSdk;
 import com.google.android.gms.games.AuthenticationResult;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 
 public class GPGSPlugin {
@@ -20,6 +23,7 @@ public class GPGSPlugin {
     private static boolean isSignedIn = false;
     private static boolean isInitialized = false;
     private static boolean isSigningIn = false;
+    private static final int LEADERBOARD_REQUEST_CODE = 9004;
 
     // Initialize the plugin
     public static void initialize() {
@@ -73,6 +77,65 @@ public class GPGSPlugin {
         Log.d(TAG, "Attempting to sign in...");
 
         gamesSignInClient.signIn().addOnCompleteListener(authenticationCompleteListener);
+    }
+
+    public static void submitScore(String leaderboardId, long score) {
+        if (!isInitialized) {
+            Log.e(TAG, "Plugin not initialized");
+            return;
+        }
+
+        PlayGames.getLeaderboardsClient(currentActivity).submitScore(leaderboardId, score);
+    }
+
+    // Shows the leaderboard, prompting the player to sign in first if needed
+    public static void showLeaderboard(final String leaderboardId) {
+        if (!isInitialized || gamesSignInClient == null) {
+            UnityPlayer.UnitySendMessage(CLIENT_OBJECT, "OnLeaderboardFailed", "Plugin not initialized");
+            return;
+        }
+
+        gamesSignInClient.isAuthenticated().addOnCompleteListener(new OnCompleteListener<AuthenticationResult>() {
+            @Override
+            public void onComplete(Task<AuthenticationResult> task) {
+                if (isAuthenticated(task)) {
+                    openLeaderboard(leaderboardId);
+                    return;
+                }
+
+                gamesSignInClient.signIn().addOnCompleteListener(new OnCompleteListener<AuthenticationResult>() {
+                    @Override
+                    public void onComplete(Task<AuthenticationResult> signInTask) {
+                        onSignInComplete(signInTask);
+                        if (isAuthenticated(signInTask)) {
+                            openLeaderboard(leaderboardId);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private static boolean isAuthenticated(Task<AuthenticationResult> task) {
+        return task.isSuccessful() && task.getResult() != null && task.getResult().isAuthenticated();
+    }
+
+    private static void openLeaderboard(String leaderboardId) {
+        PlayGames.getLeaderboardsClient(currentActivity)
+            .getLeaderboardIntent(leaderboardId)
+            .addOnSuccessListener(new OnSuccessListener<Intent>() {
+                @Override
+                public void onSuccess(Intent intent) {
+                    currentActivity.startActivityForResult(intent, LEADERBOARD_REQUEST_CODE);
+                }
+            })
+            .addOnFailureListener(new OnFailureListener() {
+                @Override
+                public void onFailure(Exception e) {
+                    Log.e(TAG, "Could not open leaderboard", e);
+                    UnityPlayer.UnitySendMessage(CLIENT_OBJECT, "OnLeaderboardFailed", String.valueOf(e.getMessage()));
+                }
+            });
     }
 
     // Single reusable listener for all authentication operations

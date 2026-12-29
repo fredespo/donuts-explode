@@ -66,6 +66,7 @@ public class BombDefuzer : MonoBehaviour
         StartCoroutine(AddTimeToScoreAfterDelay(1.0f));
         int newScore = score.GetScore() + GetPointsEarned() + GameObject.FindWithTag("LevelShotStats").GetComponent<LevelStats>().AccuracyBonus();
         dataStorage.SaveScore(newScore);
+        FindAnyObjectByType<Leaderboard>().SubmitScore(newScore);
         int currLevel = GameObject.FindGameObjectWithTag("LevelLoader").GetComponent<LevelLoader>().GetCurrentLevelIndex() + 1;
         if (!Application.isEditor)
         {

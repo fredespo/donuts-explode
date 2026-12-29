@@ -1596,7 +1596,7 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 394626467}
     - target: {fileID: 6660765553727437404, guid: d4c3e40bacb488549aa56fcdd38a982d,
         type: 3}
       propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[1].m_Target
@@ -1751,6 +1751,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Delegates.Array.data[2].callback.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: onPressUp
+      objectReference: {fileID: 0}
+    - target: {fileID: 6660765553727437404, guid: d4c3e40bacb488549aa56fcdd38a982d,
+        type: 3}
+      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: Leaderboard, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 6660765553727437404, guid: d4c3e40bacb488549aa56fcdd38a982d,
         type: 3}
@@ -3117,6 +3122,7 @@ MonoBehaviour:
   score: {fileID: 945567741}
   perfectAccuracyMessage: {fileID: 1185380530}
   dataStorage: {fileID: 1175133700}
+  leaderboard: {fileID: 394626467}
   levelIndicator: {fileID: 1045008211}
   scoreText: {fileID: 1613292274}
   gameMusic: {fileID: 1779454661}
@@ -3480,7 +3486,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Save Score
+  m_Text: High Scores
 --- !u!222 &130668881
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7817,6 +7823,7 @@ GameObject:
   m_Component:
   - component: {fileID: 394626465}
   - component: {fileID: 394626466}
+  - component: {fileID: 394626467}
   m_Layer: 0
   m_Name: GooglePlayGamesServices
   m_TagString: Untagged
@@ -7853,6 +7860,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   errorMsgText: {fileID: 2099281980}
   errorScreen: {fileID: 1891184906}
+--- !u!114 &394626467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394626463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c855ab3c22d48428dd26a4ac527e31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Leaderboard
+  playGamesClient: {fileID: 394626466}
 --- !u!1 &400157843 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6660765553830280687, guid: d4c3e40bacb488549aa56fcdd38a982d,
@@ -10915,7 +10935,7 @@ GameObject:
   - component: {fileID: 487074907}
   - component: {fileID: 487074913}
   m_Layer: 5
-  m_Name: SaveHighScoreButton
+  m_Name: High Scores Button
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10970,21 +10990,9 @@ MonoBehaviour:
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 111133908}
-          m_TargetAssemblyTypeName: 
-          m_MethodName: PostScore
-          m_Mode: 1
-          m_Arguments:
-            m_ObjectArgument: {fileID: 0}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-        - m_Target: {fileID: 487074907}
-          m_TargetAssemblyTypeName: 
-          m_MethodName: DisableButton
+        - m_Target: {fileID: 394626467}
+          m_TargetAssemblyTypeName: Leaderboard, Assembly-CSharp
+          m_MethodName: ShowLeaderboard
           m_Mode: 1
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
@@ -25502,7 +25510,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f04ea3493a44ab47a1e4df58b6d31ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  screen: {fileID: 111133908}
   onExit:
     m_PersistentCalls:
       m_Calls:
@@ -25522,33 +25529,6 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: 
         m_MethodName: ShowTitleScreen
         m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  confirmScoreErase:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1325493197}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
-      - m_Target: {fileID: 2123201680}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: SetActive
-        m_Mode: 6
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine

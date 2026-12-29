@@ -40,6 +40,40 @@ public class GooglePlayGamesServicesClient : MonoBehaviour
         }
     }
 
+    public void SubmitScore(string leaderboardId, int score)
+    {
+        CallPlugin("submitScore", leaderboardId, (long)score);
+    }
+
+    public void ShowLeaderboard(string leaderboardId)
+    {
+        CallPlugin("showLeaderboard", leaderboardId);
+    }
+
+    private void CallPlugin(string method, params object[] args)
+    {
+        if (Application.platform != RuntimePlatform.Android)
+            return;
+
+        try
+        {
+            using (AndroidJavaClass pluginClass = new AndroidJavaClass(PLUGIN_CLASS))
+            {
+                pluginClass.CallStatic(method, args);
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("Google Play Games " + method + " failed: " + e);
+        }
+    }
+
+    void OnLeaderboardFailed(string errorMessage)
+    {
+        Debug.LogWarning("Google Play Games leaderboard failed: " + errorMessage);
+        ShowErrorMessage("Could not open the leaderboard. Please try again later.");
+    }
+
     void OnSignInSuccess()
     {
         SetStatus(ConnectionState.Connected);
