@@ -13,11 +13,18 @@ public class SettingsScreen : MonoBehaviour
     [SerializeField] private GooglePlayGamesServicesClient playGamesClient;
     [SerializeField] private GameObject playGamesStatusRow;
     [SerializeField] private Text playGamesStatusText;
+    [SerializeField] private Ads ads;
+    [SerializeField] private GameObject privacyOptionsButton;
     private bool fromPauseMenu;
 
     private void OnEnable()
     {
         InitPlayGamesElements();
+        if (ads != null && privacyOptionsButton != null)
+        {
+            ads.PrivacyOptionsChanged += UpdatePrivacyOptions;
+            UpdatePrivacyOptions();
+        }
     }
 
     private void OnDisable()
@@ -26,6 +33,18 @@ public class SettingsScreen : MonoBehaviour
         {
             playGamesClient.StatusChanged -= UpdatePlayGamesStatus;
         }
+        if (ads != null)
+            ads.PrivacyOptionsChanged -= UpdatePrivacyOptions;
+    }
+
+    private void UpdatePrivacyOptions()
+    {
+        privacyOptionsButton.SetActive(ads.PrivacyOptionsRequired);
+    }
+
+    public void ShowAdPrivacyOptions()
+    {
+        ads.ShowPrivacyOptions();
     }
 
     private void InitPlayGamesElements()
